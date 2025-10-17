@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pilih Mode Huruf</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Comic Sans MS", sans-serif;
+        background: linear-gradient(to bottom right, #f6d365, #fda085);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        /* 🌄 Background image agar tidak nge-zoom */
+        background-image: url("img/hok.jpg");
+        background-size: contain; /* Gambar menyesuaikan layar tanpa dipotong */
+        background-position: center; /* Gambar tetap di tengah */
+        background-repeat: no-repeat; /* Tidak berulang */
+        background-color: #f5f5f5; /* Warna latar pengganti area kosong */
+        background-attachment: fixed; /* Tetap saat di-scroll */
+        background-size: 100% 100%;
+      }
+
+      h1 {
+        font-size: 2.8em;
+        color: #ff4081;
+        text-shadow: 2px 2px #fff;
+        margin-bottom: 40px;
+        animation: float 3s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .menu-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 25px;
+      }
+
+      .menu-btn {
+        background: linear-gradient(135deg, #ffecd2, #fcb69f);
+        border: none;
+        border-radius: 25px;
+        padding: 25px 50px;
+        font-size: 1.6em;
+        cursor: pointer;
+        color: #fff;
+        font-weight: bold;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .menu-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+      }
+
+      .mengenal {
+        background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+        color: #673ab7;
+      }
+      .tebak {
+        background: linear-gradient(135deg, #a1ffce, #faffd1);
+        color: #00796b;
+      }
+      .menulis {
+        background: linear-gradient(135deg, #ff9a9e, #fecfef);
+        color: #e91e63;
+      }
+      .pasang {
+        background: linear-gradient(135deg, #fddb92, #d1fdff);
+        color: #ff5722;
+      }
+
+      .character {
+        width: 180px;
+        position: absolute;
+        bottom: 30px;
+        left: 5%;
+        animation: bounce 3s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+      }
+
+      .back-btn {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: #fff;
+        color: #ff4081;
+        border: none;
+        border-radius: 20px;
+        padding: 10px 20px;
+        font-size: 1em;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        transition: all 0.2s ease;
+      }
+
+      .back-btn:hover {
+        transform: scale(1.1);
+        background: #ffeef5;
+      }
+
+      footer {
+        position: absolute;
+        bottom: 15px;
+        font-size: 1em;
+        color: #fff;
+        text-shadow: 1px 1px #888;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Musik latar -->
+    <audio autoplay loop>
+      <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7d26d9b2a8.mp3?filename=kids-happy-tune-110571.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- Tombol kembali -->
+    <button class="back-btn" onclick="kembali()">← Kembali</button>
+
+    <!-- Judul -->
+    <h1>🔤 PILIH MENU HURUF</h1>
+
+    <!-- Menu pilihan -->
+    <div class="menu-container">
+      <button class="menu-btn mengenal" onclick="buka('mengenal.html')">🔠 Mengenal Huruf</button>
+      <button class="menu-btn tebak" onclick="buka('tebak.html')">❓ Tebak Huruf</button>
+      <button class="menu-btn menulis" onclick="buka('menulis_huruf.html')">✏️ Menulis Huruf</button>
+    </div>
+
+    <footer>© 2025 Game Edukasi Anak Ceria</footer>
+
+    <script>
+      function kembali() {
+        window.location.href = "index.html"; // kembali ke halaman sebelumnya
+      }
+
+      function buka(page) {
+        window.location.href = page;
+      }
+    </script>
+  </body>
+</html>

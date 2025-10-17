@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Belajar Kata - Game Anak</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+      body {
+        font-family: "Comic Sans MS", cursive;
+        text-align: center;
+        background: url("img/hok.jpg") no-repeat center center fixed;
+        background-size: cover;
+        margin: 0;
+        padding: 0;
+        color: #fff;
+      }
+
+      .container {
+        margin-top: 70px;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 30px;
+        border-radius: 25px;
+        display: inline-block;
+        width: 90%;
+        max-width: 550px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      h1 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+      }
+
+      .info {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        font-size: 1.1rem;
+      }
+
+      .kata {
+        font-size: 2.4rem;
+        margin-bottom: 20px;
+        color: #ffeb3b;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+      }
+
+      input {
+        font-size: 1.4rem;
+        padding: 10px;
+        text-align: center;
+        border-radius: 10px;
+        border: none;
+        outline: none;
+        width: 80%;
+      }
+
+      button {
+        margin-top: 10px;
+        font-size: 1.1rem;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: none;
+        background: #ffb703;
+        color: #fff;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      button:hover {
+        background: #fb8500;
+        transform: scale(1.05);
+      }
+
+      .mic-btn {
+        background: #06d6a0;
+        margin-left: 5px;
+      }
+      .mic-btn.active {
+        background: red;
+        animation: pulse 1s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .history {
+        margin-top: 25px;
+        text-align: left;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 10px 15px;
+        border-radius: 10px;
+        max-height: 200px;
+        overflow-y: auto;
+        font-size: 1rem;
+      }
+
+      .benar {
+        color: #00ff88;
+        font-weight: bold;
+      }
+      .salah {
+        color: #ff4444;
+        font-weight: bold;
+      }
+
+      .start-btn {
+        font-size: 1.5rem;
+        padding: 15px 30px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #6ee7b7, #3b82f6);
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        margin-bottom: 20px;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+      }
+      .start-btn:hover {
+        transform: scale(1.1);
+      }
+
+      @media (max-width: 600px) {
+        h1 {
+          font-size: 1.5rem;
+        }
+        .kata {
+          font-size: 2rem;
+        }
+        input {
+          font-size: 1.2rem;
+          width: 90%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🧩 Tebak Kata</h1>
+
+      <!-- Tombol Mulai -->
+      <button id="startGameBtn" class="start-btn">▶️ Mulai Game</button>
+
+      <div class="info" style="display: none">
+        <div>⏰ Waktu: <span id="timer">20</span> detik</div>
+        <div>⭐ Skor: <span id="score">0</span></div>
+      </div>
+
+      <div class="kata" id="kataDisplay" style="display: none">---</div>
+
+      <input type="text" id="jawaban" placeholder="Tulis jawabanmu..." autocomplete="off" style="display: none" />
+      <br />
+      <button onclick="cekJawaban()" style="display: none">✅ Periksa</button>
+      <button class="mic-btn" id="micBtn" onclick="mulaiDengar()" style="display: none">🎤 Ucapkan</button>
+      <button onclick="bacaKata()" style="display: none">🔊 Dengar Kata</button>
+
+      <div class="history" id="history" style="display: none">
+        <h3>📜 Riwayat Jawaban</h3>
+        <ul id="listHistory"></ul>
+      </div>
+    </div>
+
+    <script>
+      const daftarKata = ["kucing", "apel", "buku", "mobil", "meja", "kursi", "ikan", "burung", "bola", "tas", "rumah", "roti", "susu", "pisang", "gelas", "sendok", "lampu", "pintu", "taman", "air"];
+      let indexKata = 0,
+        skor = 0,
+        waktu = 20,
+        timerInterval;
+
+      const kataDisplay = document.getElementById("kataDisplay");
+      const jawabanInput = document.getElementById("jawaban");
+      const micBtn = document.getElementById("micBtn");
+      const timerDisplay = document.getElementById("timer");
+      const scoreDisplay = document.getElementById("score");
+      const listHistory = document.getElementById("listHistory");
+      const infoDiv = document.querySelector(".info");
+
+      const suaraBenar = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_f312f2ff60.mp3?filename=children-cheering-110573.mp3");
+      const suaraSalah = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_97be14d3a8.mp3?filename=cartoon-failure-trumpet-110315.mp3");
+
+      const startBtn = document.getElementById("startGameBtn");
+      startBtn.addEventListener("click", () => {
+        // tampilkan semua elemen game
+        startBtn.style.display = "none";
+        kataDisplay.style.display = "block";
+        jawabanInput.style.display = "inline-block";
+        micBtn.style.display = "inline-block";
+        infoDiv.style.display = "flex";
+        document.querySelector('button[onclick="cekJawaban()"]').style.display = "inline-block";
+        document.querySelector('button[onclick="bacaKata()"]').style.display = "inline-block";
+        document.querySelector("#history").style.display = "block";
+
+        // baca kata pertama
+        tampilkanKata();
+
+        // ucapan selamat datang
+        const welcomeText = "Selamat datang di game edukasi!";
+        const utter = new SpeechSynthesisUtterance(welcomeText);
+        utter.lang = "id-ID";
+        speechSynthesis.speak(utter);
+      });
+
+      function tampilkanKata() {
+        kataDisplay.textContent = daftarKata[indexKata];
+        waktu = 20;
+        timerDisplay.textContent = waktu;
+        bacaKata();
+        mulaiTimer();
+      }
+
+      function bacaKata() {
+        const kata = daftarKata[indexKata];
+        const ucap = new SpeechSynthesisUtterance(kata);
+        ucap.lang = "id-ID";
+        speechSynthesis.speak(ucap);
+      }
+
+      function mulaiTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          waktu--;
+          timerDisplay.textContent = waktu;
+          if (waktu <= 0) {
+            clearInterval(timerInterval);
+            tandaiSalah();
+            lanjutKata();
+          }
+        }, 1000);
+      }
+
+      function cekJawaban() {
+        const jawaban = jawabanInput.value.trim().toLowerCase();
+        const benar = daftarKata[indexKata].toLowerCase();
+        if (jawaban === benar) {
+          suaraBenar.play();
+          skor += 10;
+          scoreDisplay.textContent = skor;
+          tambahHistory(benar, true);
+          Swal.fire({ title: "🎉 Kamu Hebat!", text: "Jawabanmu benar!", icon: "success", timer: 1500, showConfirmButton: false });
+          lanjutKata();
+        } else {
+          suaraSalah.play();
+          tambahHistory(benar, false);
+          Swal.fire({ title: "😅 Salah Sedikit!", text: "Jangan putus asa, coba lagi ya!", icon: "error", timer: 1500, showConfirmButton: false });
+        }
+      }
+
+      function tambahHistory(kata, benar) {
+        const li = document.createElement("li");
+        li.innerHTML = `${indexKata + 1}. ${kata} - <span class="${benar ? "benar" : "salah"}">${benar ? "✅ Benar" : "❌ Salah"}</span>`;
+        listHistory.appendChild(li);
+      }
+
+      function lanjutKata() {
+        clearInterval(timerInterval);
+        jawabanInput.value = "";
+        indexKata++;
+        if (indexKata >= daftarKata.length) {
+          Swal.fire({ title: "🎊 Selesai!", text: `Permainan selesai! Skor kamu: ${skor}`, icon: "success" });
+          indexKata = 0;
+          skor = 0;
+          listHistory.innerHTML = "";
+        }
+        tampilkanKata();
+      }
+
+      function mulaiDengar() {
+        if (!("webkitSpeechRecognition" in window)) {
+          alert("Browser kamu belum mendukung pengenalan suara.");
+          return;
+        }
+        const recognition = new webkitSpeechRecognition();
+        recognition.lang = "id-ID";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+          micBtn.classList.add("active");
+          micBtn.textContent = "🎙️ Mendengarkan...";
+        };
+        recognition.onend = () => {
+          micBtn.classList.remove("active");
+          micBtn.textContent = "🎤 Ucapkan";
+        };
+        recognition.onresult = (event) => {
+          const hasil = event.results[0][0].transcript.toLowerCase().trim();
+          jawabanInput.value = hasil;
+          cekJawaban();
+        };
+        recognition.start();
+      }
+
+      function tandaiSalah() {
+        tambahHistory(daftarKata[indexKata], false);
+      }
+    </script>
+  </body>
+</html>

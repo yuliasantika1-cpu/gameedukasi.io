@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tebak Huruf Balon 🎈</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: url("img/bg.jpeg") no-repeat center center fixed;
+        background-size: cover;
+        font-family: "Comic Sans MS", cursive;
+        overflow: hidden;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        /* 🌄 Background image agar tidak nge-zoom */
+        background-image: url("img/hok.jpg");
+        background-size: contain; /* Gambar menyesuaikan layar tanpa dipotong */
+        background-position: center; /* Gambar tetap di tengah */
+        background-repeat: no-repeat; /* Tidak berulang */
+        background-color: #f5f5f5; /* Warna latar pengganti area kosong */
+        background-attachment: fixed; /* Tetap saat di-scroll */
+        background-size: 100% 100%;
+      }
+      h1 {
+        margin-top: 20px;
+        font-size: 32px;
+        color: white;
+        text-shadow: 2px 2px 5px #000;
+        animation: bergetar 2s infinite;
+      }
+      @keyframes bergetar {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+      .status-bar {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        margin-top: 5px;
+        color: white;
+        font-size: 18px;
+        text-shadow: 1px 1px 3px black;
+      }
+      .info {
+        color: white;
+        font-size: 22px;
+        text-shadow: 1px 1px 3px black;
+        margin-top: 10px;
+      }
+      .arena {
+        position: relative;
+        width: 100%;
+        height: 65vh;
+        overflow: hidden;
+        margin-top: 20px;
+      }
+      .balloon {
+        position: absolute;
+        width: 120px;
+        height: 150px;
+        border-radius: 60% 60% 60% 60%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 70px;
+        font-weight: bold;
+        color: white;
+        cursor: pointer;
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        animation: naikTurun 5s ease-in-out infinite;
+        transition: transform 0.3s, opacity 0.3s;
+      }
+      .balloon:hover {
+        transform: scale(1.1);
+      }
+      @keyframes naikTurun {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-25px);
+        }
+      }
+      .start-btn {
+        background: #ffcc00;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 12px;
+        font-size: 22px;
+        cursor: pointer;
+        color: #333;
+        font-weight: bold;
+        margin-top: 20px;
+        transition: 0.3s;
+      }
+      .start-btn:hover {
+        background: #ffb700;
+        transform: scale(1.05);
+      }
+      @keyframes meletus {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(2);
+          opacity: 0;
+        }
+      }
+      .selesai {
+        font-size: 28px;
+        color: white;
+        text-shadow: 2px 2px 4px black;
+        margin-top: 40px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🎈 Tebak Huruf 🎤</h1>
+    <div class="status-bar">
+      <div id="nomor">Soal: 0 / 20</div>
+      <div id="skor">Skor: 0</div>
+    </div>
+    <div class="info" id="info">Tekan “Mulai Game” untuk memulai!</div>
+    <button class="start-btn" id="btnMulai">Mulai Game</button>
+    <div class="arena" id="arena"></div>
+    <script>
+      const huruf = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      let hurufBenar = "";
+      let skor = 0;
+      let nomor = 0;
+      let gameAktif = false;
+      let timeout;
+      let repeatHuruf = 0;
+
+      const arena = document.getElementById("arena");
+      const info = document.getElementById("info");
+      const skorEl = document.getElementById("skor");
+      const nomorEl = document.getElementById("nomor");
+      const btnMulai = document.getElementById("btnMulai");
+
+      // Suara efek
+      const suaraBenar = new Howl({ src: ["audio/yee.mp3"], volume: 1.0 });
+      const suaraSalah = new Howl({ src: ["https://www.myinstants.com/media/sounds/wrong-answer-sound-effect.mp3"], volume: 1.0 });
+      const suaraLetus = new Howl({ src: ["https://www.myinstants.com/media/sounds/balloon-pop.mp3"], volume: 1.0 });
+
+      // Musik latar looping
+      const musikLatar = new Howl({ src: ["audio/playgame.mp3"], loop: true, volume: 0.5 });
+
+      // Preload semua suara huruf
+      const suaraHurufObj = {};
+      huruf.forEach((h) => {
+        suaraHurufObj[h] = new Howl({ src: [`audio/${h}.mp3`], volume: 1.0 });
+      });
+
+      function mulaiGame() {
+        if (gameAktif) return;
+        gameAktif = true;
+        skor = 0;
+        nomor = 0;
+        skorEl.textContent = "Skor: 0";
+        nomorEl.textContent = "Soal: 0 / 20";
+        btnMulai.style.display = "none";
+        info.textContent = "🎧 Dengarkan dan pilih huruf yang benar!";
+        musikLatar.play();
+        buatBalon();
+      }
+
+      function buatBalon() {
+        if (nomor >= 20) return akhirGame();
+        nomor++;
+        repeatHuruf = 0;
+        updateInfo();
+        arena.innerHTML = "";
+        hurufBenar = huruf[Math.floor(Math.random() * huruf.length)];
+
+        const pilihan = new Set([hurufBenar]);
+        while (pilihan.size < 3) pilihan.add(huruf[Math.floor(Math.random() * huruf.length)]);
+        const list = Array.from(pilihan).sort(() => Math.random() - 0.5);
+
+        list.forEach((h, i) => {
+          const balon = document.createElement("div");
+          balon.className = "balloon";
+          balon.textContent = h;
+          balon.style.left = `${20 + i * 25}%`;
+          balon.style.bottom = "10%";
+          balon.style.background = randomWarna();
+          balon.onclick = () => cekJawaban(h, balon);
+          arena.appendChild(balon);
+        });
+
+        playHurufBerulang(hurufBenar);
+        clearTimeout(timeout);
+        timeout = setTimeout(() => buatBalon(), 10000);
+      }
+
+      // 🔊 Putar huruf sampai 3 kali jika belum dijawab
+      function playHurufBerulang(h) {
+        if (!gameAktif) return;
+        if (repeatHuruf >= 3) return;
+        repeatHuruf++;
+        suaraHurufObj[h].play();
+        setTimeout(() => playHurufBerulang(h), 2000); // jeda 2 detik
+      }
+
+      function randomWarna() {
+        const warna = ["#f6416c", "#ff9a9e", "#f6d365", "#96fbc4", "#84fab0", "#18dcff"];
+        return warna[Math.floor(Math.random() * warna.length)];
+      }
+
+      function cekJawaban(hurufKlik, balon) {
+        if (!gameAktif) return;
+        if (hurufKlik === hurufBenar) {
+          suaraBenar.play();
+          suaraLetus.play();
+          balon.style.animation = "meletus 0.5s forwards";
+          skor++;
+          updateInfo();
+          for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+              confetti({ particleCount: 50, spread: 80, origin: { x: Math.random(), y: Math.random() - 0.2 } });
+            }, i * 150);
+          }
+          info.textContent = `Benar! Itu huruf ${hurufBenar}.`;
+          setTimeout(() => buatBalon(), 2000);
+        } else {
+          suaraSalah.play();
+          balon.style.background = "radial-gradient(circle at 30% 30%, #ff6b6b, #c44569)";
+          info.textContent = " Kurang Tepat. Coba lagi! ❌";
+        }
+      }
+
+      function updateInfo() {
+        skorEl.textContent = `Skor: ${skor}`;
+        nomorEl.textContent = `Soal: ${nomor} / 20`;
+      }
+
+      function akhirGame() {
+        gameAktif = false;
+        clearTimeout(timeout);
+        musikLatar.stop();
+        arena.innerHTML = "";
+        info.textContent = "";
+        const hasil = document.createElement("div");
+        hasil.className = "selesai";
+        hasil.innerHTML = `🎉 Permainan Selesai! <br> Skor Akhir: ${skor} dari 20 🎉`;
+        document.body.appendChild(hasil);
+        confetti({ particleCount: 300, spread: 120 });
+        setTimeout(() => {
+          hasil.remove();
+          btnMulai.style.display = "block";
+          info.textContent = "Tekan “Mulai Game” untuk bermain lagi!";
+        }, 5000);
+      }
+
+      btnMulai.addEventListener("click", mulaiGame);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Belajar Menulis</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Comic Sans MS", sans-serif;
+
+        /* 🌄 Background image agar tidak nge-zoom */
+        background-image: url("img/bg.jpg");
+        background-size: contain; /* Gambar menyesuaikan layar tanpa dipotong */
+        background-position: center; /* Gambar tetap di tengah */
+        background-repeat: no-repeat; /* Tidak berulang */
+        background-color: #f5f5f5; /* Warna latar pengganti area kosong */
+        background-attachment: fixed; /* Tetap saat di-scroll */
+
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        background-size: 100% 100%;
+      }
+
+      h1 {
+        font-size: 3em;
+        color: #ff66a3;
+        text-shadow: 3px 3px #fff;
+        margin-bottom: 30px;
+        animation: float 3s ease-in-out infinite;
+        text-align: center;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .play-btn {
+        background: linear-gradient(135deg, #6ee7b7, #3b82f6);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 15px 40px;
+        font-size: 1.6em;
+        cursor: pointer;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        z-index: 2;
+      }
+
+      .play-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      }
+
+      .character {
+        width: 180px;
+        max-width: 40vw;
+        position: absolute;
+        bottom: 40px;
+        right: 8%;
+        animation: bounce 3s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+      }
+
+      footer {
+        position: absolute;
+        bottom: 10px;
+        font-size: 1em;
+        color: #fff;
+        text-shadow: 1px 1px #555;
+      }
+
+      /* Responsif untuk HP */
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 2.2em;
+        }
+        .play-btn {
+          padding: 12px 30px;
+          font-size: 1.2em;
+        }
+        .character {
+          width: 120px;
+          bottom: 20px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        h1 {
+          font-size: 1.8em;
+        }
+        .play-btn {
+          font-size: 1em;
+          padding: 10px 25px;
+        }
+        .character {
+          display: none; /* sembunyikan di layar kecil agar tidak menutupi */
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Musik latar -->
+    <audio autoplay loop>
+      <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7d26d9b2a8.mp3?filename=kids-happy-tune-110571.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- Judul Game -->
+    <h1>🎨 GAME EDUKASI ✏️</h1>
+
+    <!-- Tombol Play -->
+    <button class="play-btn" id="startBtn" onclick="mulaiGame()">▶️ Mulai Bermain</button>
+
+    <!-- Karakter anak -->
+    <!-- <img src="https://cdn-icons-png.flaticon.com/512/3256/3256013.png" alt="Karakter Anak" class="character" /> -->
+
+    <footer>© 2025 Game Edukasi Anak Ceria</footer>
+
+    <script>
+      function mulaiGame() {
+        // Simpan flag di sessionStorage supaya game.html tahu tombol diklik
+        sessionStorage.setItem("startClicked", "true");
+        window.location.href = "game.html";
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Belajar Huruf A</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Comic Sans MS", sans-serif;
+        background: linear-gradient(135deg, #fceabb, #f8b500);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      h1 {
+        color: #ff4081;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      canvas {
+        border: 5px dashed #fff;
+        background-color: #fffbea;
+        border-radius: 20px;
+        cursor: crosshair;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      button {
+        margin-top: 20px;
+        padding: 12px 30px;
+        border: none;
+        background-color: #4caf50;
+        color: white;
+        font-size: 1.2em;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      button:hover {
+        background-color: #66bb6a;
+        transform: scale(1.1);
+      }
+
+      #msg {
+        color: #333;
+        font-size: 1.5em;
+        margin-top: 15px;
+        text-shadow: 1px 1px #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>✏️ Sambungkan Huruf "A"</h1>
+    <canvas id="canvas" width="400" height="400"></canvas>
+    <button onclick="resetCanvas()">Ulangi</button>
+    <p id="msg"></p>
+
+    <!-- Audio huruf A -->
+    <audio id="audioA" src="https://cdn.pixabay.com/download/audio/2023/07/27/audio_99b8b81279.mp3?filename=huruf-a.mp3"></audio>
+
+    <script>
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const msg = document.getElementById("msg");
+      const audioA = document.getElementById("audioA");
+
+      let drawing = false;
+      let lines = [];
+
+      // Titik panduan membentuk huruf A
+      const guidePoints = [
+        { x: 200, y: 80 },
+        { x: 120, y: 300 },
+        { x: 280, y: 300 },
+        { x: 160, y: 200 },
+        { x: 240, y: 200 },
+      ];
+
+      // gambar panduan titik
+      function drawGuide() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#ffcc80";
+        ctx.beginPath();
+        ctx.moveTo(guidePoints[0].x, guidePoints[0].y);
+        ctx.lineTo(guidePoints[1].x, guidePoints[1].y);
+        ctx.lineTo(guidePoints[2].x, guidePoints[2].y);
+        ctx.moveTo(guidePoints[3].x, guidePoints[3].y);
+        ctx.lineTo(guidePoints[4].x, guidePoints[4].y);
+        ctx.stroke();
+
+        // titik panduan
+        guidePoints.forEach((p) => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = "#ff80ab";
+          ctx.fill();
+        });
+      }
+
+      drawGuide();
+
+      // menggambar dengan kursor
+      canvas.addEventListener("mousedown", (e) => {
+        drawing = true;
+        ctx.beginPath();
+        ctx.moveTo(e.offsetX, e.offsetY);
+        lines = [{ x: e.offsetX, y: e.offsetY }];
+      });
+
+      canvas.addEventListener("mousemove", (e) => {
+        if (!drawing) return;
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.stroke();
+        lines.push({ x: e.offsetX, y: e.offsetY });
+      });
+
+      canvas.addEventListener("mouseup", () => {
+        drawing = false;
+        cekBenar();
+      });
+
+      function cekBenar() {
+        // cek jarak antara garis dan panduan
+        let benar = guidePoints.every((p) => lines.some((l) => Math.abs(l.x - p.x) < 30 && Math.abs(l.y - p.y) < 30));
+
+        if (benar) {
+          msg.textContent = "🎉 Hebat! Kamu berhasil menulis huruf A!";
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.font = "bold 300px Comic Sans MS";
+          ctx.fillStyle = "#ff4081";
+          ctx.fillText("A", 120, 300);
+          audioA.play();
+        } else {
+          msg.textContent = "Coba lagi ya! Sambungkan titiknya dengan benar 😊";
+        }
+      }
+
+      function resetCanvas() {
+        drawGuide();
+        msg.textContent = "";
+      }
+    </script>
+  </body>
+</html>
